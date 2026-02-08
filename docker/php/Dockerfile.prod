@@ -17,4 +17,8 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction
 
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
+COPY docker/php/entrypoint.prod.sh /usr/local/bin/clinic-entrypoint
+RUN chmod +x /usr/local/bin/clinic-entrypoint
+
+ENTRYPOINT ["clinic-entrypoint"]
 CMD ["php-fpm"]
