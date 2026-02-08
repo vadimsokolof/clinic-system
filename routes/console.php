@@ -3,15 +3,52 @@
 use App\Mail\AppointmentNotification;
 use App\Models\Appointment;
 use App\Models\AppointmentNotification as AppointmentNotificationLog;
+use App\Models\Doctor;
+use App\Models\User;
 use App\Support\SmsSender;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+Artisan::command('clinic:create-user {email} {name} {role} {--password=}', function () {
+    $email = (string) $this->argument('email');
+    $name = (string) $this->argument('name');
+    $role = strtolower((string) $this->argument('role'));
+
+    if (!in_array($role, ['admin', 'doctor', 'registrar'], true)) {
+        $this->error('Role must be: admin, doctor, registrar');
+        return 1;
+    }
+
+    $password = (string) ($this->option('password') ?? '');
+    if ($password === '') {
+        $password = (string) $this->secret('Password');
+    }
+    if ($password === '') {
+        $this->error('Password is required.');
+        return 1;
+    }
+
+    $user = User::where('email', $email)->first() ?? new User();
+    $user->email = $email;
+    $user->name = $name;
+    $user->role = $role;
+    $user->password = Hash::make($password);
+    $user->save();
+
+    if ($role === 'doctor') {
+        Doctor::firstOrCreate(['user_id' => $user->id], ['is_active' => true]);
+    }
+
+    $this->info("User saved: {$user->email} ({$user->role})");
+    return 0;
+})->purpose('Create or update a clinic user.');
 
 Artisan::command('clinic:send-appointment-reminders', function () {
     $now = now();

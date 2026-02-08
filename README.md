@@ -103,7 +103,7 @@ Login:
 curl -X POST http://localhost:8080/api/login \\
   -H "Accept: application/json" \\
   -H "Content-Type: application/json" \\
-  -d '{"email":"admin@clinic.local","password":"secret"}'
+  -d '{"email":"admin@example.com","password":"<your-password>"}'
 ```
 
 Get doctors:
@@ -196,4 +196,5 @@ Steps:
    - `docker compose -f docker-compose.prod.yml run --rm app php artisan key:generate --show`
 3. `docker compose -f docker-compose.prod.yml up -d --build`
 4. `docker compose -f docker-compose.prod.yml exec app php artisan migrate --force`
-5. Optional: `docker compose -f docker-compose.prod.yml exec app php artisan db:seed --force`
+5. Create an admin user:
+   - `docker compose -f docker-compose.prod.yml exec app php artisan clinic:create-user admin@example.com Admin admin`
