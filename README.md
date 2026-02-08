@@ -182,4 +182,18 @@ Patient response:
 
 SMS sending is a stub. When a patient has `preferred_contact = sms` and `phone` set, the system will log SMS payloads to the application log. Integrate your SMS provider in:
 
-- `/Users/vadimsokolov/Documents/Codex projects /clinic-system/app/Support/SmsSender.php`
+- `app/Support/SmsSender.php`
+
+## Production Docker Compose
+
+Use:
+- `docker-compose.prod.yml`
+- `.env` (copy from `.env.prod.example`)
+
+Steps:
+1. `cp .env.prod.example .env` and edit values (especially `DB_PASSWORD`, `APP_URL`, mail settings)
+2. Generate and set `APP_KEY` in `.env`:
+   - `docker compose -f docker-compose.prod.yml run --rm app php artisan key:generate --show`
+3. `docker compose -f docker-compose.prod.yml up -d --build`
+4. `docker compose -f docker-compose.prod.yml exec app php artisan migrate --force`
+5. Optional: `docker compose -f docker-compose.prod.yml exec app php artisan db:seed --force`
